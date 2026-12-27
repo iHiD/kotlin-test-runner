@@ -87,7 +87,7 @@ grep -q "Main.kt:2:20: error: initializer type mismatch" "${work_dir}/build-outp
 echo "does-not-compile: a program that was never built doesn't run"
 run_program "${programs_dir}/does-not-compile" 'ok'
 check "does-not-compile: exit code" "${program_exit_code}" 1
-check "does-not-compile: calls" "$(cat "${work_dir}/received")" "$(printf '@launched\ttests.results_per_test\tprograms.stdout')"
+check "does-not-compile: calls" "$(cat "${work_dir}/received")" ""
 
 rm -r "${work_dir}" "${programs_dir}"
 exit ${exit_code}
