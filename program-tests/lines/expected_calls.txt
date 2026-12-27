@@ -17,6 +17,7 @@ move	4
 @line_started	5
 @variable_changed	5	moved	2
 @line_started	3
+@variable_changed	3	i	2
 @line_started	7
 @variable_changed	16	total	2
 @line_started	17

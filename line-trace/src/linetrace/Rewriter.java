@@ -144,15 +144,21 @@ public final class Rewriter {
         var scopes = new java.util.HashMap<LocalVariableNode, int[]>();
         for (var variable : variables) scopes.put(variable, new int[] {code.indexOf(variable.start), code.indexOf(variable.end)});
 
+        int previous = -1;
         for (var point : points) {
             int at = positions.get(point);
+            int since = previous;
+            previous = at;
             if (frames[at] == null) continue;
             var inserted = new InsnList();
             // Each variable is read at the start of each line and before the method returns, so a
             // change shows against the line that made it.
             for (var variable : variables) {
                 var scope = scopes.get(variable);
-                if (scope[0] > at || scope[1] <= at) continue;
+                if (scope[0] > at) continue;
+                // A variable that went out of scope since the last place, such as one set on the last
+                // line of a block, is still read, unless another variable has taken its slot.
+                if (scope[1] <= at && (scope[1] <= since || reused(variable, scope[1], at, scopes))) continue;
                 if (!reported(variable, isMain)) continue;
                 var type = Type.getType(variable.desc);
                 var value = frames[at].getLocal(variable.index);
@@ -188,6 +194,14 @@ public final class Rewriter {
         start.add(new VarInsnNode(Opcodes.ASTORE, frame));
         code.insert(start);
         method.maxLocals = frame + 1;
+    }
+
+    static boolean reused(LocalVariableNode variable, int from, int to, java.util.Map<LocalVariableNode, int[]> scopes) {
+        for (var other : scopes.entrySet()) {
+            var start = other.getValue()[0];
+            if (other.getKey() != variable && other.getKey().index == variable.index && start >= from && start <= to) return true;
+        }
+        return false;
     }
 
     static boolean isReturn(AbstractInsnNode insn) {

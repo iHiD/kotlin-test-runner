@@ -66,6 +66,7 @@ The lines of the lambda passed to it are traced, and the lines of the inline fun
   The change shows on the caller's line if the caller holds the object in a variable.
 - A variable that goes out of scope on the line that sets it, such as one declared on the last line of a block, isn't sent.
 - The closing `}` of a lambda can run as a line of its own.
+- When a `for` loop ends, its variable can show one more change, to the value that ended the loop, such as `i` becoming 2 after `for (i in 0 until 2)`.
 - Several statements on one line make one `@line_started`.
 - A variable with a name that starts with `_` is left out, and so are the compiler's own variables, which have a `$` in their names.
 - Events from two threads would mix.

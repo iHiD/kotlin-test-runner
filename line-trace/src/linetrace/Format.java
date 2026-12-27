@@ -36,6 +36,8 @@ final class Format {
             for (int i = 0; i < Array.getLength(value) && i < MAX; i++) parts.add(text(Array.get(value, i), depth + 1));
             return parts.toString();
         }
+        // Groovy keeps a local variable that a closure shares in a Reference.
+        if (isA(type, "groovy.lang.Reference")) return text(type.getMethod("get").invoke(value), depth);
         if (type.isHidden() || type.isSynthetic() || isA(type, "groovy.lang.Closure")) return "<lambda>";
         if (type.getMethod("toString").getDeclaringClass() != Object.class) return value.toString();
         // An object of the student's own class with no toString of its own would show its address in memory.
