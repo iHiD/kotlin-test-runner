@@ -27,7 +27,7 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\tprograms.stdout\n' >&9
+    printf '@launched\ttests.results_per_test\tprograms.stdout\tprograms.stdout_per_line\n' >&9
 fi
 
 cd "$1" || exit 1
@@ -38,4 +38,4 @@ then
     exit 1
 fi
 
-exec java -cp "classes:$(cat /opt/test-runner/fast/main.classpath)" MainKt
+exec java -javaagent:/opt/test-runner/stdout-per-line.jar=Main.kt -cp "classes:$(cat /opt/test-runner/fast/main.classpath)" MainKt
