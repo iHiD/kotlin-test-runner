@@ -59,7 +59,43 @@ The caller sets `INTEROP_CALLS` and `INTEROP_REPLIES` to the paths of two named 
 The program inherits them, and its library uses them to send each call to the caller and read the reply.
 The program's output, error output and exit code are its own.
 
-`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test` and `programs.stdout`, separated by tabs.
+`bin/build-program.sh` and `bin/run-program.sh` each start by sending one line on the calls pipe, which names the runner's features: `@launched`, then `tests.results_per_test`, `programs.stdout` and `programs.structured_errors`, separated by tabs.
+
+### Errors (`programs.structured_errors`)
+
+When the program doesn't compile, `bin/build-program.sh` sends an `@error_raised` event for each error.
+When the program stops with an exception that nothing caught, `bin/run-program.sh` sends one.
+The event's fields are the kind, the line, the type and the message, then pairs of a name and a value.
+Each field is escaped, so a tab is written `\t`, a new line `\n` and a backslash `\\`.
+
+| Field | Compile error | Exception |
+|---|---|---|
+| kind | `compile` | `runtime` |
+| line | The line the compiler names | The innermost line of `Main.kt` in the stack trace, or empty |
+| type | Empty | The exception's class, such as `java.lang.ArrayIndexOutOfBoundsException` |
+| message | The compiler's message | The exception's message |
+| `file` | The file the compiler names | `Main.kt`, when the line is known |
+| `start_column` | The column the compiler names, counted from 1 | Not sent |
+| `raw` | The text the Kotlin compiler printed for this error, which still goes to the error output | The exception and its stack trace, as the JVM printed them |
+
+After an exception, the script sends an `@error_frame_added` event for each place in `Main.kt` in the stack trace, innermost first.
+Its fields are the line, the file and the method.
+
+```
+@error_raised	compile	2		unresolved reference 'jump'.	file	Main.kt	start_column	5	raw	Main.kt:2:5: error: unresolved reference 'jump'.\n    jump()\n    ^^^^
+@error_raised	compile	3		initializer type mismatch: expected 'Int', actual 'String'.	file	Main.kt	start_column	20	raw	Main.kt:3:20: error: ...
+```
+
+```
+@error_raised	runtime	5	java.lang.ArrayIndexOutOfBoundsException	Index 3 out of bounds for length 2	file	Main.kt	raw	Exception in thread "main" ...
+@error_frame_added	5	Main.kt	first
+@error_frame_added	9	Main.kt	count
+@error_frame_added	14	Main.kt	main
+```
+
+The Kotlin compiler prints its errors as text only, so [bin/program_errors.awk](bin/program_errors.awk) reads the text, and the stack trace that the JVM prints.
+The frames are those of the exception itself, so the frames after a "Caused by:" line are left out.
+A program that the caller stops, or that its library stops after a failed call, sends no error.
 
 `./bin/run-tests-in-docker.sh` also runs `bin/run-program-tests.sh`, which runs the programs in `program-tests/` with a stand-in for the caller.
 
