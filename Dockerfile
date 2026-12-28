@@ -37,6 +37,11 @@ RUN set -e; \
     javac -d $out/harness -cp "$launcher:$(cat $out/test.classpath)" FastTestHarness.java; \
     echo "$launcher:$out/harness" > $out/harness.classpath
 
+# Build the rewriter that makes a program report each line it runs (see line-trace/README.md)
+FROM docker.io/library/maven:3.9.16-eclipse-temurin-21-alpine@sha256:c3b70520630a94abc4bb9d87bb3c6a0bb44f936e0ef1035233727411c7b5b854 AS line-trace
+COPY line-trace /line-trace
+RUN sh /line-trace/build.sh /line-trace.jar
+
 # === Build runtime image ===
 
 FROM docker.io/library/maven:3.9.16-eclipse-temurin-21-alpine@sha256:c3b70520630a94abc4bb9d87bb3c6a0bb44f936e0ef1035233727411c7b5b854
@@ -45,6 +50,7 @@ WORKDIR /opt/test-runner
 # Copy binary and launcher script
 COPY bin/ bin/
 COPY --from=build /home/builder/autotest-runner.jar ./
+COPY --from=line-trace /line-trace.jar ./
 
 # Copy cached dependencies
 COPY --from=cache /root/.m2 /root/.m2
