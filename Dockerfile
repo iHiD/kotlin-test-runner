@@ -59,6 +59,10 @@ COPY --from=cache /opt/test-runner/fast fast/
 # Copy Maven pom.xml
 COPY --from=cache /opt/exercise/pom.xml /root/pom.xml
 
+# Build the agent that sends each print with its line (see docs/programs/stdout_per_line.md)
+COPY stdout-per-line /tmp/stdout-per-line
+RUN sh /tmp/stdout-per-line/build.sh /opt/test-runner/stdout-per-line.jar && rm -r /tmp/stdout-per-line
+
 # Train the class data sharing archive by running the runner once on a sample exercise.
 COPY examples/full /tmp/training
 RUN JAVA_CDS=-XX:ArchiveClassesAtExit=/opt/test-runner/fast/runner.jsa \

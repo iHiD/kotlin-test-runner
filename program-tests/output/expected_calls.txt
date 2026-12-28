@@ -1,0 +1,19 @@
+@launched	tests.results_per_test	programs.stdout	programs.executed_lines	programs.structured_errors	programs.stdout_per_line
+@line_started	7
+@stdout_written	7	Starting\n
+@line_started	8
+@line_started	2
+program_started	0
+move	2
+@line_started	3
+@stdout_written	3	moved\n
+@line_started	4
+@line_started	9
+@stdout_written	9	a\t
+@stdout_written	9	b\\c\n
+@line_started	10
+@variable_changed	10	it	0
+@stdout_written	10	r
+@variable_changed	10	it	1
+@stdout_written	10	r
+@line_started	11

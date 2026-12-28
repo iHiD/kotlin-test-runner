@@ -84,12 +84,12 @@ check "maze: output" "$(cat "${work_dir}/output")" "Finished"
 
 echo "maze: a failed call stops the program"
 run_program "${programs_dir}/maze" 'error\tYou walked into a wall'
-check "maze, failed call: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout programs.executed_lines programs.structured_errors,@line_started 2,program_started 0,move 2,"
+check "maze, failed call: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout programs.executed_lines programs.structured_errors programs.stdout_per_line,@line_started 2,program_started 0,move 2,"
 check "maze, failed call: exit code" "${program_exit_code}" 1
 
 echo "maze: a done reply ends the program"
 run_program "${programs_dir}/maze" 'done'
-check "maze, done: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout programs.executed_lines programs.structured_errors,@line_started 2,program_started 0,move 2,"
+check "maze, done: calls" "$(tr '\n\t' ', ' < "${work_dir}/received")" "@launched tests.results_per_test programs.stdout programs.executed_lines programs.structured_errors programs.stdout_per_line,@line_started 2,program_started 0,move 2,"
 check "maze, done: exit code" "${program_exit_code}" 0
 
 echo "lines: building"
@@ -100,6 +100,16 @@ echo "lines: comparing the lines, changes and calls to expected_calls.txt"
 run_program "${programs_dir}/lines" 'ok'
 diff "${work_dir}/received" program-tests/lines/expected_calls.txt || exit_code=1
 check "lines: exit code" "${program_exit_code}" 0
+
+echo "output: building"
+bin/build-program.sh "${programs_dir}/output" > "${work_dir}/build-output" 2>&1
+check "output: build exit code" "$?" 0
+
+echo "output: comparing the prints and calls to expected_calls.txt"
+run_program "${programs_dir}/output" 'ok'
+diff "${work_dir}/received" program-tests/output/expected_calls.txt || exit_code=1
+check "output: exit code" "${program_exit_code}" 0
+check "output: output" "$(cat "${work_dir}/output")" "$(printf 'Starting\nmoved\na\tb\\c\nrr')"
 
 echo "does-not-compile: the compiler's error and exit code come back from the build"
 bin/build-program.sh "${programs_dir}/does-not-compile" > "${work_dir}/build-output" 2>&1

@@ -29,7 +29,7 @@ fi
 # the pipe until it closes also reads the program's calls.
 if [ -n "${INTEROP_CALLS:-}" ]; then
     exec 9> "${INTEROP_CALLS}"
-    printf '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\n' >&9
+    printf '@launched\ttests.results_per_test\tprograms.stdout\tprograms.executed_lines\tprograms.structured_errors\tprograms.stdout_per_line\n' >&9
 fi
 
 runner_dir=$(cd "$(dirname "$0")/.." && pwd)
@@ -49,7 +49,7 @@ error_output=$(mktemp)
 exit_code_file=$(mktemp)
 trap true TERM
 {
-    { java -cp "classes:/opt/test-runner/line-trace.jar:$(cat /opt/test-runner/fast/main.classpath)" MainKt; echo $? > "${exit_code_file}"; } 2>&1 1>&3 3>&- |
+    { java -javaagent:/opt/test-runner/stdout-per-line.jar=Main.kt -cp "classes:/opt/test-runner/line-trace.jar:$(cat /opt/test-runner/fast/main.classpath)" MainKt; echo $? > "${exit_code_file}"; } 2>&1 1>&3 3>&- |
         (trap '' TERM; exec tail -c 1048576 > "${error_output}")
 } 3>&1
 exit_code=$(cat "${exit_code_file}")
